@@ -1,56 +1,106 @@
-# Welcome to your Expo app 👋
+# 🛡️ Acervo de Garantia
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicativo mobile desenvolvido em **React Native + Expo + TypeScript** para gerenciamento pessoal de garantias, prazos de troca/devolução e comprovantes fiscais de compras.
 
-## Get started
+---
 
-1. Install dependencies
+## 📋 Visão Geral e Funcionalidades
 
+O **Acervo de Garantia** centraliza produtos adquiridos pelo usuário, calcula automaticamente os dias restantes até o fim da cobertura e classifica cada item visualmente:
+
+- 🟢 **Ativa:** Mais de 30 dias restantes de garantia.
+- 🟡 **Vencendo em breve:** 30 dias ou menos até a data limite.
+- 🔴 **Expirada:** Prazo de garantia encerrado.
+
+### Principais Recursos
+- **Autenticação e Persistência de Sessão:** Login, cadastro de novos usuários, usuário de demonstração pré-cadastrado automaticamente e manutenção da sessão ativa via `@react-native-async-storage/async-storage`.
+- **Proteção de Rotas:** Redirecionamento automático entre o fluxo não autenticado (`Stack`) e o fluxo principal (`Bottom Tabs`).
+- **CRUD Completo:** Criação, listagem com filtros por status (*Todas*, *Ativas*, *Vencendo*, *Expiradas*), visualização detalhada, edição completa e exclusão com confirmação.
+- **Recurso Nativo (`expo-image-picker`):** Captura de foto pela câmera do dispositivo ou seleção na galeria para anexar a nota fiscal ou imagem do produto.
+
+---
+
+## 🛠️ Tecnologias Utilizadas
+
+- **React Native** & **Expo SDK** (compatível com **Expo Go** em dispositivo físico)
+- **TypeScript** (tipagem estrita em serviços, contextos, utilitários e componentes)
+- **Expo Router** (navegação baseada em arquivos combinando `Stack` + `Bottom Tabs`)
+- **@react-native-async-storage/async-storage** (persistência local offline de usuários, sessão e garantias)
+- **expo-image-picker** (integração nativa com câmera e galeria de imagens)
+- **react-native-safe-area-context** & **@expo/vector-icons**
+
+---
+
+## 📂 Arquitetura de Pastas
+
+```text
+acervo-de-garantia/
+├── app/
+│   ├── (auth)/
+│   │   ├── _layout.tsx        # Stack de autenticação
+│   │   ├── login.tsx          # Tela de Login com validação
+│   │   └── register.tsx       # Tela de Cadastro de usuário
+│   ├── (tabs)/
+│   │   ├── _layout.tsx        # Navegação por abas (Bottom Tabs)
+│   │   ├── index.tsx          # Listagem com FlatList e filtros por status
+│   │   ├── add.tsx            # Cadastro de nova garantia + foto
+│   │   └── profile.tsx        # Perfil do usuário, métricas e Logout
+│   ├── warranty/
+│   │   └── [id].tsx           # Rota dinâmica de detalhes, edição e exclusão
+│   └── _layout.tsx            # Root Layout com AuthProvider e guarda de rotas
+└── src/
+    ├── components/            # StatusBadge, CustomInput, ImageAttachmentPicker, WarrantyCard
+    ├── constants/             # Tokens visuais (cores, espaçamentos, bordas)
+    ├── contexts/              # AuthContext (estado global da sessão)
+    ├── services/              # storageService (camada isolada de CRUD no AsyncStorage)
+    ├── types/                 # Interfaces TypeScript (User, Warranty, Status)
+    └── utils/                 # Cálculo de datas, fuso horário e status de vencimento
+```
+
+---
+
+## 📸 Capturas de Tela (Dispositivo Físico)
+
+| Login & Persistência | Listagem & Filtros | Cadastro + Câmera/Galeria | Detalhes & Edição |
+| :---: | :---: | :---: | :---: |
+| ![Tela de Login](./docs/screenshots/01-login.png) | ![Tela Inicial](./docs/screenshots/02-home-filtros.png) | ![Cadastro de Garantia](./docs/screenshots/03-cadastro-foto.png) | ![Detalhes da Garantia](./docs/screenshots/04-detalhes-edicao.png) |
+
+---
+
+## 🚀 Como Executar o Projeto
+
+### Pré-requisitos
+- **Node.js** (LTS recomendado)
+- Aplicativo **Expo Go** instalado no smartphone (Android ou iOS) na mesma rede Wi-Fi do computador
+
+### Passo a Passo
+
+1. **Clone o repositório e acesse a pasta:**
+   ```bash
+   git clone <URL_DO_SEU_REPOSITORIO>
+   cd acervo-de-garantia
+   ```
+
+2. **Instale as dependências:**
    ```bash
    npm install
    ```
 
-2. Start the app
-
+3. **Inicie o servidor de desenvolvimento do Expo:**
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+4. **Abra no celular:**
+   - Escaneie o **QR Code** exibido no terminal utilizando o aplicativo **Expo Go** (Android) ou a câmera nativa (iOS).
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+---
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## 🔑 Credenciais de Teste
 
-## Get a fresh project
+Na primeira inicialização, o aplicativo cria automaticamente uma conta de demonstração com três itens pré-cadastrados (nos status *Ativa*, *Vencendo em breve* e *Expirada*):
 
-When you're ready, run:
+- **E-mail:** `admin@acervo.com`
+- **Senha:** `123456`
 
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+*(Também é possível criar novas contas livremente pela tela **Criar conta**.)*
