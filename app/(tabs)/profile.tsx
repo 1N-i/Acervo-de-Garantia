@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { storageService } from '@/src/services/storageService';
 import { getWarrantyStatus, isoToBrDate } from '@/src/utils/dateUtils';
+import { showConfirmDialog, showInfoAlert } from '@/src/utils/alertUtils';
 import { COLORS, RADIUS, SPACING } from '@/src/constants/theme';
 
 export default function ProfileScreen() {
@@ -71,26 +71,20 @@ export default function ProfileScreen() {
   );
 
   function handleConfirmLogout() {
-    Alert.alert(
+    showConfirmDialog(
       'Sair da Conta',
       'Deseja encerrar sua sessão atual? Seus dados continuarão salvos neste aparelho.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Sair',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              setIsLoggingOut(true);
-              await signOut();
-            } catch (error) {
-              console.error('Erro ao realizar logout:', error);
-              Alert.alert('Erro', 'Não foi possível encerrar a sessão.');
-              setIsLoggingOut(false);
-            }
-          },
-        },
-      ]
+      async () => {
+        try {
+          setIsLoggingOut(true);
+          await signOut();
+        } catch (error) {
+          console.error('Erro ao realizar logout:', error);
+          showInfoAlert('Erro', 'Não foi possível encerrar a sessão.');
+          setIsLoggingOut(false);
+        }
+      },
+      'Sair'
     );
   }
 

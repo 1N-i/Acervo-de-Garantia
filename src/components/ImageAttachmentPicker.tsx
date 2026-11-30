@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Image,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
+import { showConfirmDialog, showInfoAlert } from '@/src/utils/alertUtils';
 import { COLORS, RADIUS, SPACING } from '@/src/constants/theme';
 
 interface ImageAttachmentPickerProps {
@@ -26,10 +27,22 @@ export function ImageAttachmentPicker({
   async function handleTakePhoto() {
     try {
       setIsPicking(true);
+
+      if (Platform.OS === 'web') {
+        showInfoAlert(
+          'Câmera no Navegador',
+          'Em navegadores desktop, o sistema abrirá o seletor de arquivos. No celular (Expo Go), a câmera nativa será aberta diretamente.',
+          () => {
+            void handlePickFromGallery();
+          }
+        );
+        return;
+      }
+
       const permission = await ImagePicker.requestCameraPermissionsAsync();
 
       if (!permission.granted) {
-        Alert.alert(
+        showInfoAlert(
           'Permissão Necessária',
           'Precisamos de acesso à câmera para fotografar a nota fiscal ou o produto.'
         );
@@ -47,7 +60,7 @@ export function ImageAttachmentPicker({
       }
     } catch (error) {
       console.error('Erro ao abrir câmera:', error);
-      Alert.alert(
+      showInfoAlert(
         'Erro na Câmera',
         'Não foi possível capturar a imagem. Verifique se o dispositivo possui câmera ativa.'
       );
@@ -59,14 +72,17 @@ export function ImageAttachmentPicker({
   async function handlePickFromGallery() {
     try {
       setIsPicking(true);
-      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
-      if (!permission.granted) {
-        Alert.alert(
-          'Permissão Necessária',
-          'Precisamos de acesso à galeria de fotos para anexar a imagem.'
-        );
-        return;
+      if (Platform.OS !== 'web') {
+        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+        if (!permission.granted) {
+          showInfoAlert(
+            'Permissão Necessária',
+            'Precisamos de acesso à galeria de fotos para anexar a imagem.'
+          );
+          return;
+        }
       }
 
       const result = await ImagePicker.launchImageLibraryAsync({
@@ -80,7 +96,7 @@ export function ImageAttachmentPicker({
       }
     } catch (error) {
       console.error('Erro ao abrir galeria:', error);
-      Alert.alert(
+      showInfoAlert(
         'Erro na Galeria',
         'Não foi possível selecionar a imagem da galeria.'
       );
@@ -90,17 +106,11 @@ export function ImageAttachmentPicker({
   }
 
   function handleRemoveImage() {
-    Alert.alert(
+    showConfirmDialog(
       'Remover Anexo',
       'Deseja remover a foto da nota fiscal / produto?',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Remover',
-          style: 'destructive',
-          onPress: () => onChangeImage(undefined),
-        },
-      ]
+      () => onChangeImage(undefined),
+      'Remover'
     );
   }
 
@@ -145,7 +155,9 @@ export function ImageAttachmentPicker({
               <Ionicons name="camera-outline" size={22} color={COLORS.primary} />
             </View>
             <Text style={styles.pickerButtonTitle}>Tirar Foto</Text>
-            <Text style={styles.pickerButtonSubtitle}>Usar câmera</Text>
+            <Text style={styles.pickerButtonSubtitle}>
+              {Platform.OS === 'web' ? 'Câmera (Mobile)' : 'Usar câmera'}
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity

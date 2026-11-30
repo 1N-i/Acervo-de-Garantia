@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React, { ComponentRef, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -21,6 +20,7 @@ import {
   isValidBrazilianDate,
   isoToBrDate,
 } from '@/src/utils/dateUtils';
+import { showInfoAlert } from '@/src/utils/alertUtils';
 import { CustomInput } from '@/src/components/CustomInput';
 import { ImageAttachmentPicker } from '@/src/components/ImageAttachmentPicker';
 import { COLORS, RADIUS, SPACING } from '@/src/constants/theme';
@@ -28,6 +28,8 @@ import { COLORS, RADIUS, SPACING } from '@/src/constants/theme';
 export default function AddWarrantyScreen() {
   const { user } = useAuth();
   const router = useRouter();
+  const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [productName, setProductName] = useState('');
   const [storeName, setStoreName] = useState('');
@@ -43,6 +45,15 @@ export default function AddWarrantyScreen() {
     expirationDate?: string;
   }>({});
   const [isSaving, setIsSaving] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   function applyQuickExpirationMonths(monthsToAdd: number) {
     let baseDate = new Date();
@@ -124,8 +135,10 @@ export default function AddWarrantyScreen() {
 
     try {
       setIsSaving(true);
+      const savedProductName = productName.trim();
+
       await storageService.createWarranty(user.id, {
-        productName,
+        productName: savedProductName,
         storeName,
         purchaseDate: brDateToIso(purchaseDate),
         expirationDate: brDateToIso(expirationDate),
@@ -134,19 +147,18 @@ export default function AddWarrantyScreen() {
       });
 
       resetForm();
-      Alert.alert(
-        'Garantia Salva!',
-        'O produto foi adicionado ao seu acervo com sucesso.',
-        [
-          {
-            text: 'Ver Lista',
-            onPress: () => router.replace('/(tabs)'),
-          },
-        ]
+      setSuccessMessage(
+        `Garantia de "${savedProductName}" salva com sucesso! Redirecionando para sua lista...`
       );
+      scrollViewRef.current?.scrollTo({ y: 0, animated: true });
+
+      redirectTimerRef.current = setTimeout(() => {
+        setSuccessMessage('');
+        router.replace('/(tabs)');
+      }, 1300);
     } catch (error) {
       console.error('Erro ao salvar garantia:', error);
-      Alert.alert(
+      showInfoAlert(
         'Erro ao Salvar',
         'Não foi possível salvar os dados da garantia. Tente novamente.'
       );
@@ -162,6 +174,7 @@ export default function AddWarrantyScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView
+          ref={scrollViewRef}
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -173,6 +186,16 @@ export default function AddWarrantyScreen() {
             </Text>
           </View>
 
+          {successMessage ? (
+            <View style={styles.successBanner}>
+              <Ionicons name="checkmark-circle" size={22} color={COLORS.success} />
+              <View style={styles.successTextContainer}>
+                <Text style={styles.successBannerTitle}>Salvo no Acervo!</Text>
+                <Text style={styles.successBannerText}>{successMessage}</Text>
+              </View>
+            </View>
+          ) : null}
+
           <View style={styles.card}>
             <CustomInput
               label="Nome do Produto *"
@@ -181,6 +204,7 @@ export default function AddWarrantyScreen() {
               value={productName}
               onChangeText={(text) => {
                 setProductName(text);
+                if (successMessage) setSuccessMessage('');
                 if (errors.productName) {
                   setErrors((prev) => ({ ...prev, productName: undefined }));
                 }
@@ -317,6 +341,31 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     marginTop: 4,
     lineHeight: 19,
+  },
+  successBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.successSoft,
+    borderWidth: 1,
+    borderColor: COLORS.successBorder,
+    borderRadius: RADIUS.md,
+    padding: SPACING.md,
+    marginBottom: SPACING.md,
+    gap: 10,
+  },
+  successTextContainer: {
+    flex: 1,
+  },
+  successBannerTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: COLORS.success,
+  },
+  successBannerText: {
+    fontSize: 13,
+    color: COLORS.textPrimary,
+    marginTop: 2,
+    lineHeight: 18,
   },
   card: {
     backgroundColor: COLORS.surface,

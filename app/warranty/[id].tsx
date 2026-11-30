@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -25,6 +24,7 @@ import {
   isValidBrazilianDate,
   isoToBrDate,
 } from '@/src/utils/dateUtils';
+import { showConfirmDialog, showInfoAlert } from '@/src/utils/alertUtils';
 import { StatusBadge } from '@/src/components/StatusBadge';
 import { CustomInput } from '@/src/components/CustomInput';
 import { ImageAttachmentPicker } from '@/src/components/ImageAttachmentPicker';
@@ -40,7 +40,6 @@ export default function WarrantyDetailsScreen() {
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Estados do formulário de edição
   const [productName, setProductName] = useState('');
   const [storeName, setStoreName] = useState('');
   const [purchaseDate, setPurchaseDate] = useState('');
@@ -65,9 +64,11 @@ export default function WarrantyDetailsScreen() {
         if (!isMounted) return;
 
         if (!found) {
-          Alert.alert('Não Encontrado', 'Este registro de garantia não existe mais.', [
-            { text: 'Voltar', onPress: () => router.back() },
-          ]);
+          showInfoAlert(
+            'Não Encontrado',
+            'Este registro de garantia não existe mais.',
+            () => router.back()
+          );
           return;
         }
 
@@ -75,7 +76,7 @@ export default function WarrantyDetailsScreen() {
         populateFormFields(found);
       } catch (error) {
         console.error('Erro ao carregar detalhes da garantia:', error);
-        Alert.alert('Erro', 'Não foi possível carregar os detalhes desta garantia.');
+        showInfoAlert('Erro', 'Não foi possível carregar os detalhes desta garantia.');
       } finally {
         if (isMounted) setIsLoading(false);
       }
@@ -155,10 +156,10 @@ export default function WarrantyDetailsScreen() {
 
       setWarranty(updated);
       setIsEditing(false);
-      Alert.alert('Atualizado', 'As alterações da garantia foram salvas com sucesso.');
+      showInfoAlert('Atualizado', 'As alterações da garantia foram salvas com sucesso.');
     } catch (error) {
       console.error('Erro ao atualizar garantia:', error);
-      Alert.alert('Erro', 'Não foi possível salvar as alterações.');
+      showInfoAlert('Erro', 'Não foi possível salvar as alterações.');
     } finally {
       setIsSaving(false);
     }
@@ -167,27 +168,21 @@ export default function WarrantyDetailsScreen() {
   function handleConfirmDelete() {
     if (!user || !warranty) return;
 
-    Alert.alert(
+    showConfirmDialog(
       'Excluir Garantia',
       `Tem certeza que deseja excluir "${warranty.productName}" permanentemente?`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Excluir',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              setIsSaving(true);
-              await storageService.deleteWarranty(warranty.id, user.id);
-              router.back();
-            } catch (error) {
-              console.error('Erro ao excluir garantia:', error);
-              Alert.alert('Erro', 'Não foi possível excluir o registro.');
-              setIsSaving(false);
-            }
-          },
-        },
-      ]
+      async () => {
+        try {
+          setIsSaving(true);
+          await storageService.deleteWarranty(warranty.id, user.id);
+          router.back();
+        } catch (error) {
+          console.error('Erro ao excluir garantia:', error);
+          showInfoAlert('Erro', 'Não foi possível excluir o registro.');
+          setIsSaving(false);
+        }
+      },
+      'Excluir'
     );
   }
 
