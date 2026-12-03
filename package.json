@@ -40,7 +40,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "deploy": "npx expo export --platform web && touch dist/.nojekyll && cp dist/index.html dist/404.html && npx gh-pages -d dist -t"
+    "deploy": "npx expo export --platform web && node -e \"const fs=require('fs');fs.writeFileSync('dist/.nojekyll','');fs.copyFileSync('dist/index.html','dist/404.html');\" && npx gh-pages -d dist -t"
   },
   "private": true
 }
