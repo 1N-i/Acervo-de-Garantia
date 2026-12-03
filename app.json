@@ -37,8 +37,13 @@
         }
       ]
     ],
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
     "experiments": {
-      "typedRoutes": true
+      "typedRoutes": true,
+      "baseUrl": "/Acervo-de-Garantia"
     }
   }
 }
