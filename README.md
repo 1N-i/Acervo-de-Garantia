@@ -63,7 +63,7 @@ acervo-de-garantia/
 
 | Login & Persistência | Listagem & Filtros | Cadastro + Câmera/Galeria | Detalhes & Edição |
 | :---: | :---: | :---: | :---: |
-| ![Tela de Login](./docs/01-login.jpeg) | ![Tela Inicial](./docs/02-home.jpeg) | ![Cadastro de Garantia](./docs/03-cadastro.png) | ![Detalhes da Garantia](./docs/04-edicao.png) |
+| ![Tela de Login](./docs/01-login.jpeg) | ![Tela Inicial](./docs/02-home.jpeg) | ![Cadastro de Garantia](./docs/03-cadastro.jpeg) | ![Detalhes da Garantia](./docs/04-edicao.jpeg) |
 
 ---
 
@@ -77,7 +77,7 @@ acervo-de-garantia/
 
 1. **Clone o repositório e acesse a pasta:**
    ```bash
-   git clone <URL_DO_SEU_REPOSITORIO>
+   git clone https://github.com/1N-i/Acervo-de-Garantia
    cd acervo-de-garantia
    ```
 
