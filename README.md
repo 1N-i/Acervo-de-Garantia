@@ -63,7 +63,7 @@ acervo-de-garantia/
 
 | Login & Persistência | Listagem & Filtros | Cadastro + Câmera/Galeria | Detalhes & Edição |
 | :---: | :---: | :---: | :---: |
-| ![Tela de Login](./docs/screenshots/01-login.png) | ![Tela Inicial](./docs/screenshots/02-home-filtros.png) | ![Cadastro de Garantia](./docs/screenshots/03-cadastro-foto.png) | ![Detalhes da Garantia](./docs/screenshots/04-detalhes-edicao.png) |
+| ![Tela de Login](./docs/01-login.jpeg) | ![Tela Inicial](./docs/02-home.jpeg) | ![Cadastro de Garantia](./docs/03-cadastro.png) | ![Detalhes da Garantia](./docs/04-edicao.png) |
 
 ---
 
