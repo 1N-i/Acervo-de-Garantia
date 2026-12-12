@@ -78,7 +78,7 @@ acervo-de-garantia/
 1. **Clone o repositório e acesse a pasta:**
    ```bash
    git clone https://github.com/1N-i/Acervo-de-Garantia
-   cd acervo-de-garantia
+   cd Acervo-de-Garantia
    ```
 
 2. **Instale as dependências:**
